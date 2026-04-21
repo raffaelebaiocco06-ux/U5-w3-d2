@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import raffaele.U5_w2_d5.entities.Dipendente;
@@ -22,15 +23,18 @@ import java.util.Map;
 public class DipendenteService {
     private final DipendenteRepository dipendenteRepository;
     private final Cloudinary cloudinaryUploader;
+    private final PasswordEncoder bcrypt;
 
-    public DipendenteService(DipendenteRepository dipendenteRepository ,Cloudinary cloudinaryUploader) {
+    public DipendenteService(DipendenteRepository dipendenteRepository, Cloudinary cloudinaryUploader, PasswordEncoder bcrypt) {
         this.dipendenteRepository = dipendenteRepository;
-        this.cloudinaryUploader=cloudinaryUploader;
+        this.cloudinaryUploader = cloudinaryUploader;
+        this.bcrypt = bcrypt;
     }
+
     public Dipendente salva(DipendenteDTO body) {
         if(this.dipendenteRepository.existsByEmail(body.email())) throw new BadRequestException("L'indirizzo email " + body.email() + " è già in uso!");
 
-        Dipendente nuovodipendente = new Dipendente(body.username(), body.email(), body.cognome(), body.nome(), body.password());
+        Dipendente nuovodipendente = new Dipendente(body.username(), body.email(), body.cognome(), body.nome(),this.bcrypt.encode(body.password()));//con questo prendo la password per darlo alla funzione hash
 
         return dipendenteRepository.save(nuovodipendente);
     }

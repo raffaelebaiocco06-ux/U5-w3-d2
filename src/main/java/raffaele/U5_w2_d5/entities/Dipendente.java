@@ -1,7 +1,10 @@
 package raffaele.U5_w2_d5.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.security.core.userdetails.UserDetails;
 
 @Entity
 @Table(name="dipendenti")
@@ -9,7 +12,7 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @ToString
-
+@JsonIgnoreProperties({"accountNonExpired", "accountNonLocked", "authorities", "credentialsNonExpired", "enabled"})
 public class Dipendente {
     @Id
     @GeneratedValue
@@ -22,6 +25,7 @@ public class Dipendente {
     private String cognome;
     @Column(nullable = false, unique = true)
     private String email;
+    @JsonIgnore
     @Column(nullable = false)
     private String password;
 
